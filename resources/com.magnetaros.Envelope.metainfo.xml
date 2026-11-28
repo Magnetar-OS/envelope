@@ -83,7 +83,7 @@
   </branding>
 
   <releases>
-    <release version="1.7.4" date="2026-11-20"> <!-- x-release-kit-version-date -->
+    <release version="1.7.5" date="2026-11-28"> <!-- x-release-kit-version-date -->
       <description>
         <p>Initial release.</p>
       </description>
