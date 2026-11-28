@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Built with Rust 1.100.1, now the minimum supported version (was 1.100.0).
+- Built on cosmic-pim 7 and Nib 1.2.4.
+
 ## [1.7.4] - 2026-11-20
 
 ### Changed

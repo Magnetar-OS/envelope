@@ -175,9 +175,9 @@ dependencies = [
 
 [[package]]
 name = "ahash"
-version = "0.8.14"
+version = "0.8.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "54dae3d1d7b8956f3506c4e999a74e77f932a59153ccf38ab8cf96db74bb9dc0"
+checksum = "3019c0b8d883a8a17df3129e417ef463c087807d245e8881a31d583dee1c0519"
 dependencies = [
  "cfg-if",
  "getrandom 0.4.3",
@@ -204,9 +204,9 @@ checksum = "250f629c0161ad8107cf89319e990051fae62832fd343083bea452d93e2205fd"
 
 [[package]]
 name = "allocator-api2"
-version = "0.2.21"
+version = "0.2.22"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "683d7910e743518b0e34f1186f92494becacb047c7b6bf616c96772180fef923"
+checksum = "57b212daf2e827b1ccdd778b7eb48ba433e58cb0e4f27b43cd6b7a608425a014"
 
 [[package]]
 name = "almost"
@@ -304,9 +304,9 @@ checksum = "76a2e8124351fda1ef8aaaa3bbd7ebbcb486bbcd4225aca0aa0d84bb2db8fecb"
 
 [[package]]
 name = "arrayvec"
-version = "0.7.8"
+version = "0.7.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d3fb67a6e08acf24fdeccbac2cb6ac4305825bd1f117462e0e6f2f193345ad56"
+checksum = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d"
 
 [[package]]
 name = "as-raw-xcb-connection"
@@ -925,9 +925,9 @@ dependencies = [
 
 [[package]]
 name = "cc"
-version = "1.11.3"
+version = "1.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "02f0e023adb368345ce0ca6cdfc0f24a06554468d0e8503e14a0841de79bfa69"
+checksum = "95e45cf2980b2d467be49a9ed942c9179b701063a7ca3d037de7ee9bd67f8d66"
 dependencies = [
  "find-msvc-tools",
  "jobserver",
@@ -1268,7 +1268,7 @@ dependencies = [
  "futures-util",
  "iced_futures",
  "known-folders",
- "notify",
+ "notify 8.2.2",
  "ron",
  "serde",
  "tokio",
@@ -1288,8 +1288,8 @@ dependencies = [
 
 [[package]]
 name = "cosmic-ext-nib"
-version = "1.2.3"
-source = "git+https://github.com/Magnetar-OS/cosmic-ext-nib.git?tag=v1.2.3#9d9c65327929508022c8d0d4adf2c87d6bac83d2"
+version = "1.2.4"
+source = "git+https://github.com/Magnetar-OS/cosmic-ext-nib.git?tag=v1.2.4#ec502fa9f5873ce54eb74c4d6b930fa8cbbd355e"
 dependencies = [
  "cosmic-ext-nib-css",
  "cosmic-ext-nib-html",
@@ -1300,16 +1300,16 @@ dependencies = [
 
 [[package]]
 name = "cosmic-ext-nib-css"
-version = "1.2.3"
-source = "git+https://github.com/Magnetar-OS/cosmic-ext-nib.git?tag=v1.2.3#9d9c65327929508022c8d0d4adf2c87d6bac83d2"
+version = "1.2.4"
+source = "git+https://github.com/Magnetar-OS/cosmic-ext-nib.git?tag=v1.2.4#ec502fa9f5873ce54eb74c4d6b930fa8cbbd355e"
 dependencies = [
  "cosmic-ext-nib-model",
 ]
 
 [[package]]
 name = "cosmic-ext-nib-html"
-version = "1.2.3"
-source = "git+https://github.com/Magnetar-OS/cosmic-ext-nib.git?tag=v1.2.3#9d9c65327929508022c8d0d4adf2c87d6bac83d2"
+version = "1.2.4"
+source = "git+https://github.com/Magnetar-OS/cosmic-ext-nib.git?tag=v1.2.4#ec502fa9f5873ce54eb74c4d6b930fa8cbbd355e"
 dependencies = [
  "cosmic-ext-nib-css",
  "cosmic-ext-nib-model",
@@ -1318,8 +1318,8 @@ dependencies = [
 
 [[package]]
 name = "cosmic-ext-nib-model"
-version = "1.2.3"
-source = "git+https://github.com/Magnetar-OS/cosmic-ext-nib.git?tag=v1.2.3#9d9c65327929508022c8d0d4adf2c87d6bac83d2"
+version = "1.2.4"
+source = "git+https://github.com/Magnetar-OS/cosmic-ext-nib.git?tag=v1.2.4#ec502fa9f5873ce54eb74c4d6b930fa8cbbd355e"
 dependencies = [
  "regex",
  "thiserror 2.0.21",
@@ -1328,8 +1328,8 @@ dependencies = [
 
 [[package]]
 name = "cosmic-ext-nib-text"
-version = "1.2.3"
-source = "git+https://github.com/Magnetar-OS/cosmic-ext-nib.git?tag=v1.2.3#9d9c65327929508022c8d0d4adf2c87d6bac83d2"
+version = "1.2.4"
+source = "git+https://github.com/Magnetar-OS/cosmic-ext-nib.git?tag=v1.2.4#ec502fa9f5873ce54eb74c4d6b930fa8cbbd355e"
 dependencies = [
  "cosmic-ext-nib-model",
  "unicode-segmentation",
@@ -1337,8 +1337,8 @@ dependencies = [
 
 [[package]]
 name = "cosmic-ext-widgets"
-version = "1.3.2"
-source = "git+https://github.com/Magnetar-OS/cosmic-ext-widgets.git?tag=v1.3.2#e1f140ebde6a8849761f2a96306596a02157d6c6"
+version = "1.3.3"
+source = "git+https://github.com/Magnetar-OS/cosmic-ext-widgets.git?tag=v1.3.3#bd509960a06d4952879455d1aafc0a8c94d87868"
 dependencies = [
  "iced_accessibility",
  "libcosmic",
@@ -1381,9 +1381,9 @@ dependencies = [
 
 [[package]]
 name = "cosmic-pim-accounts"
-version = "6.0.0"
+version = "7.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "78997b392e8afb6abb3fcdec4ba982ec9094867068e6d21225d989756fa6e0c1"
+checksum = "43891b0e689b9e2ef2202d6594ca6d92570753b02b7f7a6ddc92d9aa18441215"
 dependencies = [
  "base64 0.23.1",
  "chacha20poly1305",
@@ -1403,9 +1403,9 @@ dependencies = [
 
 [[package]]
 name = "cosmic-pim-auth"
-version = "6.0.0"
+version = "7.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fd852d037ea67992bc95ff7dfc6bda024c0dacd70beeb6002d2dccfae9b23a6a"
+checksum = "15a64fa45398bc045cce723c816ee6d746c62b380c5e54ecde7d9bfcc007cae5"
 dependencies = [
  "base64 0.23.1",
  "chrono",
@@ -1414,7 +1414,7 @@ dependencies = [
  "reqwest",
  "serde",
  "serde_json",
- "sha2 0.11.1",
+ "sha2 0.11.2",
  "thiserror 2.0.21",
  "tracing",
  "zbus 6.5.0",
@@ -1422,9 +1422,9 @@ dependencies = [
 
 [[package]]
 name = "cosmic-pim-caldav"
-version = "6.0.0"
+version = "7.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0f3c0ae77e4cf51dc2277efe0e40204028de53fec8ba8bcfdab03e2f89944e79"
+checksum = "dbc220f2fefb86f16d60fd753b37ec297321acc898d96daa707f6d9757ded50e"
 dependencies = [
  "base64 0.23.1",
  "calcard",
@@ -1441,9 +1441,9 @@ dependencies = [
 
 [[package]]
 name = "cosmic-pim-core"
-version = "6.0.0"
+version = "7.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "96bd675dbf0f89544e791beab575697f4366e9505802a05974671df6d080153c"
+checksum = "7dadef59d438186be58f2dec2ed3cd1c406039b266595846269005638b1b5991"
 dependencies = [
  "base64 0.23.1",
  "calcard",
@@ -1451,7 +1451,7 @@ dependencies = [
  "chrono-tz",
  "dirs",
  "jiff 1.0.3",
- "notify",
+ "notify 9.0.0",
  "rrule",
  "rusqlite",
  "serde",
@@ -1463,9 +1463,9 @@ dependencies = [
 
 [[package]]
 name = "cosmic-pim-mail"
-version = "6.0.0"
+version = "7.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c9396dc37cd3dd2ca167b9405258e09c7c2f6f715111975db33505aa24f2fcb1"
+checksum = "5fb4873e4f2ba0254a42b6f0f59e8fd1453e8cb69c263e533c8b04efe889c575"
 dependencies = [
  "base64 0.23.1",
  "chrono",
@@ -1492,9 +1492,9 @@ dependencies = [
 
 [[package]]
 name = "cosmic-pim-sync"
-version = "6.0.0"
+version = "7.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c77db99491e65fbaf3c28af91bddcf0fec407b7b57f12a40da65a6bd7d0fb2ed"
+checksum = "db3f8b573c43a325caeb86811c829fbd22053cd101caf14e49ab4a122a199776"
 dependencies = [
  "cosmic-pim-accounts",
  "cosmic-pim-auth",
@@ -2459,9 +2459,9 @@ dependencies = [
 
 [[package]]
 name = "find-msvc-tools"
-version = "0.1.15"
+version = "0.1.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1c66915cc5391097de7a2b0b972e8505aa33c0df401fd3a6811dbdb32881ba48"
+checksum = "3e44f110d1777dc6559a51e7d45083945ded4f1bf3305494350f693b6d20b9c8"
 
 [[package]]
 name = "flate2"
@@ -4777,6 +4777,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "notify"
+version = "9.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5482d5bd11b91a337521980e5d52fe115bdccfb4c217099daaf0abd69159dc4e"
+dependencies = [
+ "bitflags 2.13.2",
+ "inotify",
+ "kqueue",
+ "libc",
+ "log",
+ "mio",
+ "notify-types",
+ "objc2-core-foundation",
+ "objc2-core-services",
+ "walkdir",
+ "windows-sys 0.61.2",
+ "xxhash-rust",
+]
+
+[[package]]
 name = "notify-types"
 version = "2.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6263,7 +6283,7 @@ version = "8.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "915e33dccbe7deb2b8a342dc4c517503fe85e0230ddbae40a4fb0220493dad9b"
 dependencies = [
- "sha2 0.11.1",
+ "sha2 0.11.2",
  "walkdir",
 ]
 
@@ -6450,7 +6470,7 @@ dependencies = [
  "num",
  "once_cell",
  "serde",
- "sha2 0.11.1",
+ "sha2 0.11.2",
  "zbus 5.19.0",
 ]
 
@@ -6661,9 +6681,9 @@ dependencies = [
 
 [[package]]
 name = "sha2"
-version = "0.11.1"
+version = "0.11.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "47d7069beb7d6ac7b9acd1039986e73443f24234f41074da099d6f994ac9ad19"
+checksum = "5b0e5c7d67bc53f435386b2130fdc900488c5703770f6d8a4633060e34288a27"
 dependencies = [
  "cfg-if",
  "cpufeatures 0.3.1",
@@ -8986,6 +9006,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ec7a2a501ed189703dba8b08142f057e887dfc4b2cc4db2d343ac6376ba3e0b9"
 
 [[package]]
+name = "xxhash-rust"
+version = "0.8.21"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "40de123dbb523ebcc00d61ec01840ad192578afc378d859f3429caa38308fad5"
+
+[[package]]
 name = "yansi"
 version = "1.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -9199,18 +9225,18 @@ checksum = "6df3dc4292935e51816d896edcd52aa30bc297907c26167fec31e2b0c6a32524"
 
 [[package]]
 name = "zerocopy"
-version = "0.8.65"
+version = "0.8.66"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "32bc8a75f879cd6fe53a6bedf3c28f0e1b914c77424fc2be9e2ec85d7d25aff5"
+checksum = "cba8a86aee14fc8cc6c208af60854b3d4ab7185a9a369a12c648faa2716ff42a"
 dependencies = [
  "zerocopy-derive",
 ]
 
 [[package]]
 name = "zerocopy-derive"
-version = "0.8.65"
+version = "0.8.66"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b8bfd2644ea1681f60cf95029ff18aa8ad1cc3f7b8fe37286f8e473bb29f816b"
+checksum = "f89bca3b96ceb3cfcb4572790402f977442270d252b9a8504ebc258760c55f94"
 dependencies = [
  "proc-macro2",
  "quote",
