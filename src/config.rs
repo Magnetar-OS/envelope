@@ -70,7 +70,12 @@ pub struct Config {
 /// folder name, and a list under ~280px cannot show a sender and a date on
 /// one line. The ceilings stop a drag from leaving no room for the message
 /// itself, which is the thing the window is for.
-pub const SIDEBAR_WIDTH: std::ops::RangeInclusive<u32> = 180..=460;
+///
+/// The sidebar's ceiling is libcosmic's, not ours: the shell caps its nav slot
+/// at 280px beside the content, and the slot holds the sidebar and its 7px
+/// drag handle. A wider sidebar would push the handle out of the slot and
+/// leave nothing to drag it back with.
+pub const SIDEBAR_WIDTH: std::ops::RangeInclusive<u32> = 180..=273;
 pub const LIST_WIDTH: std::ops::RangeInclusive<u32> = 280..=700;
 pub const DEFAULT_SIDEBAR_WIDTH: u32 = 240;
 pub const DEFAULT_LIST_WIDTH: u32 = 380;

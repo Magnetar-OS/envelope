@@ -16,7 +16,7 @@
 
 use std::collections::HashMap;
 
-use cosmic::app::{Core, Task, context_drawer};
+use cosmic::app::{Core, Task};
 use cosmic::cosmic_config::{self, CosmicConfigEntry};
 use cosmic::iced::Length;
 use cosmic::iced::Subscription;
@@ -1652,9 +1652,10 @@ impl cosmic::Application for AppModel {
 
     fn header_start(&self) -> Vec<Element<'_, Self::Message>> {
         vec![
-            // libcosmic only draws its own toggle when `nav_model` is `Some`,
-            // and ours is not, so the stock button is placed here by hand and
-            // routed through the registry like every other action.
+            // libcosmic only draws its own toggle when `nav_bar_enabled` is
+            // true, and ours keeps the default — false, since `nav_model` is
+            // `None` — so the stock button is placed here by hand and routed
+            // through the registry like every other action.
             widget::nav_bar_toggle()
                 .active(self.core().nav_bar_active())
                 .on_toggle(Message::Act(Action::ToggleSidebar))
@@ -1720,10 +1721,15 @@ impl cosmic::Application for AppModel {
         None
     }
 
-    fn nav_bar(&self) -> Option<Element<'_, cosmic::Action<Self::Message>>> {
-        if !self.core().nav_bar_active() {
-            return None;
-        }
+    // `nav_bar_enabled` keeps its default, false. libcosmic still calls
+    // `nav_bar` whenever its nav state is shown or sliding, so the sidebar
+    // follows `ToggleSidebar`; the flag only decides whether libcosmic adds a
+    // second toggle to the header and hides the content while a condensed
+    // window shows the sidebar. Envelope has neither: its toggle is in
+    // `header_start`, and the content stays beside the sidebar.
+    fn nav_bar(&self) -> Element<'_, cosmic::Action<Self::Message>> {
+        // Built even while hidden: libcosmic slides it out after
+        // `nav_bar_active` has already turned false.
         let sidebar = crate::ui::sidebar::Sidebar {
             accounts: &self.accounts,
             selected_account: self.selected_account.as_deref(),
@@ -1743,19 +1749,17 @@ impl cosmic::Application for AppModel {
         // The shell puts the nav slot in a row with no width of its own, so
         // the sidebar states its own — and carries the edge that adjusts it,
         // which has to live on this side of the slot boundary.
-        Some(
-            widget::row::with_capacity(2)
-                .push(
-                    widget::container(sidebar)
-                        .width(Length::Fixed(self.sidebar_width))
-                        .height(Length::Fill),
-                )
-                .push(crate::ui::column_handle(Message::SplitPressed(
-                    Split::Sidebar,
-                )))
-                .apply(Element::from)
-                .map(cosmic::Action::App),
-        )
+        widget::row::with_capacity(2)
+            .push(
+                widget::container(sidebar)
+                    .width(Length::Fixed(self.sidebar_width))
+                    .height(Length::Fill),
+            )
+            .push(crate::ui::column_handle(Message::SplitPressed(
+                Split::Sidebar,
+            )))
+            .apply(Element::from)
+            .map(cosmic::Action::App)
     }
 
     fn subscription(&self) -> Subscription<Self::Message> {
@@ -1959,17 +1963,13 @@ impl cosmic::Application for AppModel {
         Some(palette.view())
     }
 
-    fn context_drawer(&self) -> Option<context_drawer::ContextDrawer<'_, Self::Message>> {
-        if !self.core.window.show_context {
-            return None;
-        }
-        Some(match self.context_page {
-            ContextPage::About => context_drawer::about(
-                &self.about,
-                |url| Message::LaunchUrl(url.to_string()),
+    fn context_drawer(&self) -> widget::ContextDrawer<'_, Self::Message> {
+        match self.context_page {
+            ContextPage::About => widget::context_drawer(
+                widget::about(&self.about, |url| Message::LaunchUrl(url.to_string())),
                 Message::ToggleContextPage(ContextPage::About),
             ),
-            ContextPage::Accounts => context_drawer::context_drawer(
+            ContextPage::Accounts => widget::context_drawer(
                 crate::ui::accounts::view(
                     &self.accounts,
                     self.mail_form.as_ref(),
@@ -1984,17 +1984,17 @@ impl cosmic::Application for AppModel {
                 Message::ToggleContextPage(ContextPage::Accounts),
             )
             .title(fl!("accounts")),
-            ContextPage::Settings => context_drawer::context_drawer(
+            ContextPage::Settings => widget::context_drawer(
                 crate::ui::settings::view(&self.config, &self.poll_seconds, &self.send_delay),
                 Message::ToggleContextPage(ContextPage::Settings),
             )
             .title(fl!("settings")),
-            ContextPage::Shortcuts => context_drawer::context_drawer(
+            ContextPage::Shortcuts => widget::context_drawer(
                 crate::ui::shortcuts::view(),
                 Message::ToggleContextPage(ContextPage::Shortcuts),
             )
             .title(fl!("shortcuts")),
-            ContextPage::Rules => context_drawer::context_drawer(
+            ContextPage::Rules => widget::context_drawer(
                 crate::ui::rules::Rules {
                     rules: &self.rules,
                     form: &self.rule_form,
@@ -2005,7 +2005,7 @@ impl cosmic::Application for AppModel {
                 Message::ToggleContextPage(ContextPage::Rules),
             )
             .title(fl!("rules")),
-        })
+        }
     }
 
     fn view(&self) -> Element<'_, Self::Message> {
@@ -2295,10 +2295,10 @@ impl AppModel {
 
             Message::ToggleContextPage(page) => {
                 if self.context_page == page {
-                    self.core.window.show_context = !self.core.window.show_context;
+                    self.core.toggle_show_context();
                 } else {
                     self.context_page = page;
-                    self.core.window.show_context = true;
+                    self.core.set_show_context(true);
                 }
                 Task::none()
             }
@@ -2616,7 +2616,7 @@ impl AppModel {
                 self.mail_form = self.accounts.iter().find(|a| a.id == id).map(MailForm::new);
                 self.add_form = None;
                 self.context_page = ContextPage::Accounts;
-                self.core.window.show_context = true;
+                self.core.set_show_context(true);
                 Task::none()
             }
             Message::MailFormServer(edit) => self.with_form(|form| form.servers.edit(edit)),
@@ -2713,7 +2713,7 @@ impl AppModel {
                 self.add_form = Some(AddForm::default());
                 self.mail_form = None;
                 self.context_page = ContextPage::Accounts;
-                self.core.window.show_context = true;
+                self.core.set_show_context(true);
                 Task::none()
             }
             Message::AddFormCancel => {
@@ -4595,7 +4595,7 @@ impl AppModel {
         }) else {
             self.say(fl!("no-from-address"));
             self.context_page = ContextPage::Accounts;
-            self.core.window.show_context = true;
+            self.core.set_show_context(true);
             return Task::none();
         };
         if let Some(draft) = crate::mailto::prefill(url, identity) {
@@ -4620,7 +4620,7 @@ impl AppModel {
             // send as, and the user needs to be told where to fix it.
             self.say(fl!("no-from-address"));
             self.context_page = ContextPage::Accounts;
-            self.core.window.show_context = true;
+            self.core.set_show_context(true);
             return Task::none();
         };
 
@@ -5407,7 +5407,7 @@ impl AppModel {
         self.search_focused
             || self.palette.is_some()
             || self.folder_dialog.is_some()
-            || self.core.window.show_context
+            || self.core.show_context()
     }
 
     /// Decides what a key press meant.
@@ -5648,14 +5648,10 @@ impl AppModel {
             }
             Action::ToggleSidebar => {
                 // The shell keeps two flags: one for a window wide enough to
-                // hold the sidebar beside the content, one for a narrow window
-                // where it overlays the content instead. Its own header button
-                // flips whichever applies, and so does this.
-                if self.core().is_condensed() {
-                    self.core_mut().nav_bar_toggle_condensed();
-                } else {
-                    self.core_mut().nav_bar_toggle();
-                }
+                // hold the sidebar beside the content, one for a narrow window.
+                // `nav_bar_toggle` flips whichever applies, as its own header
+                // button does.
+                self.core_mut().nav_bar_toggle();
                 Task::none()
             }
             Action::Shortcuts => self.update(Message::ToggleContextPage(ContextPage::Shortcuts)),
@@ -5751,8 +5747,8 @@ impl AppModel {
         if let Some(id) = self.routed.or_else(|| self.focused_detached()) {
             return self.close_window(id);
         }
-        if self.core.window.show_context {
-            self.core.window.show_context = false;
+        if self.core.show_context() {
+            self.core.set_show_context(false);
             return Task::none();
         }
         if self.is_searching() {
@@ -6554,7 +6550,7 @@ mod tests {
         let _ = model.dispatch(Message::SetUpAccount);
 
         assert!(matches!(model.context_page, ContextPage::Accounts));
-        assert!(model.core.window.show_context);
+        assert!(model.core.show_context());
     }
 
     #[test]
@@ -6565,7 +6561,7 @@ mod tests {
 
         let _ = model.dispatch(Message::SetUpAccount);
 
-        assert!(!model.core.window.show_context);
+        assert!(!model.core.show_context());
     }
 
     #[test]
