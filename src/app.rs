@@ -24,7 +24,7 @@ use cosmic::iced::window;
 use cosmic::widget::{self, about::About, menu};
 use cosmic::{Application as _, ApplicationExt as _};
 use cosmic::{Apply as _, Element};
-use cosmic_ext_widgets::{header_button, search_field};
+use cosmic_ext_widgets::{header_button, reveal, search_field};
 use cosmic_pim_accounts::account::ACCOUNTS_FILE_CHECK_INTERVAL;
 use cosmic_pim_accounts::{
     Account, AccountStore, FileStamp, MailEndpoint, MailProtocol, Transport,
@@ -152,6 +152,16 @@ pub struct AppModel {
     /// than once per frame of one.
     sidebar_width: f32,
     list_width: f32,
+    /// Shown-at-all on a window wide enough to hold the sidebar beside the
+    /// mail. The sidebar is drawn in `view`, not libcosmic's nav slot (see
+    /// `view`), so these replace libcosmic's own nav-bar flags, with the same
+    /// rules: a narrow window starts with it hidden, and opening it there
+    /// keeps it open once the window grows again.
+    sidebar_shown: bool,
+    /// Shown-at-all on a window libcosmic calls condensed.
+    sidebar_shown_condensed: bool,
+    /// Which of the two applies now; `sync_sidebar` keeps it current.
+    sidebar_open: bool,
     /// Each conversation's label chips, parallel to `conversations`.
     conversation_labels: Vec<Vec<String>>,
     /// Every label the open folder knows, for the picker.
@@ -1652,12 +1662,12 @@ impl cosmic::Application for AppModel {
 
     fn header_start(&self) -> Vec<Element<'_, Self::Message>> {
         vec![
-            // libcosmic only draws its own toggle when `nav_bar_enabled` is
-            // true, and ours keeps the default — false, since `nav_model` is
-            // `None` — so the stock button is placed here by hand and routed
-            // through the registry like every other action.
+            // libcosmic draws its own toggle only for a nav bar of its own,
+            // and ours is drawn in `view` (see `nav_model`), so the stock
+            // button is placed here by hand and routed through the registry
+            // like every other action.
             widget::nav_bar_toggle()
-                .active(self.core().nav_bar_active())
+                .active(self.sidebar_open)
                 .on_toggle(Message::Act(Action::ToggleSidebar))
                 .into(),
             // The one thing a mail client is for that is not reading. It was
@@ -1717,49 +1727,18 @@ impl cosmic::Application for AppModel {
     fn nav_model(&self) -> Option<&widget::nav_bar::Model> {
         // Folders are a filter over one view, not a set of pages, and the
         // sidebar also carries the account picker. Both are the wrong shape for
-        // the stock single-select model, so `nav_bar` below fills the slot.
+        // the stock single-select model. libcosmic's nav slot is also capped at
+        // 280px beside the content, narrower than a sidebar dragged wide. With
+        // no model, `nav_bar_enabled` stays false and `nav_bar` empty:
+        // libcosmic draws neither a slot nor a header toggle of its own (ours
+        // is in `header_start`), and `view` draws the sidebar.
         None
     }
 
-    // `nav_bar_enabled` keeps its default, false. libcosmic still calls
-    // `nav_bar` whenever its nav state is shown or sliding, so the sidebar
-    // follows `ToggleSidebar`; the flag only decides whether libcosmic adds a
-    // second toggle to the header and hides the content while a condensed
-    // window shows the sidebar. Envelope has neither: its toggle is in
-    // `header_start`, and the content stays beside the sidebar.
-    fn nav_bar(&self) -> Element<'_, cosmic::Action<Self::Message>> {
-        // Built even while hidden: libcosmic slides it out after
-        // `nav_bar_active` has already turned false.
-        let sidebar = crate::ui::sidebar::Sidebar {
-            accounts: &self.accounts,
-            selected_account: self.selected_account.as_deref(),
-            folders: &self.folders,
-            selected_folder: self.selected_folder,
-            unread: &self.unread,
-            drafts: self.drafts.len() + self.foreign_drafts.len(),
-            showing_drafts: self.showing_drafts,
-            outbox: self.outbox.len(),
-            showing_outbox: self.showing_outbox,
-            // Two mailboxes are what make a merged view a view; with one it is
-            // the inbox with an extra name.
-            offer_unified: self.accounts.iter().filter(|a| a.mail.is_some()).count() >= 2,
-            showing_unified: self.showing_unified,
-        }
-        .view();
-        // The shell puts the nav slot in a row with no width of its own, so
-        // the sidebar states its own — and carries the edge that adjusts it,
-        // which has to live on this side of the slot boundary.
-        widget::row::with_capacity(2)
-            .push(
-                widget::container(sidebar)
-                    .width(Length::Fixed(self.sidebar_width))
-                    .height(Length::Fill),
-            )
-            .push(crate::ui::column_handle(Message::SplitPressed(
-                Split::Sidebar,
-            )))
-            .apply(Element::from)
-            .map(cosmic::Action::App)
+    fn on_window_resize(&mut self, _id: window::Id, _width: f32, _height: f32) {
+        // Crossing libcosmic's condensed breakpoint happens without a message
+        // of ours; this is where it tells us.
+        self.sync_sidebar();
     }
 
     fn subscription(&self) -> Subscription<Self::Message> {
@@ -2012,7 +1991,10 @@ impl cosmic::Application for AppModel {
         // Before there is an account, three empty panes say nothing anyone
         // can act on; the welcome page says what to do.
         if self.accounts.is_empty() {
-            return widget::toaster(&self.toasts, crate::ui::welcome::view());
+            return widget::row::with_capacity(2)
+                .push(self.sidebar_view())
+                .push(widget::toaster(&self.toasts, crate::ui::welcome::view()))
+                .into();
         }
 
         let list = if self.showing_unified {
@@ -2065,9 +2047,17 @@ impl cosmic::Application for AppModel {
                     .height(Length::Fill),
             );
 
+        // The sidebar leads the row here rather than filling libcosmic's nav
+        // slot, which caps whatever it holds at 280px on a wide window — less
+        // than a sidebar dragged wide, whose resize edge it then cut off.
+        // libcosmic still pads the left of this view, as it pads the slot.
+        //
         // The standard chrome: confirmations surface over the content,
         // wherever the user is looking.
-        widget::toaster(&self.toasts, content)
+        widget::row::with_capacity(2)
+            .push(self.sidebar_view())
+            .push(widget::toaster(&self.toasts, content))
+            .into()
     }
 
     /// A detached window: the frame, and whatever it is holding.
@@ -2175,7 +2165,7 @@ impl AppModel {
             .license(env!("CARGO_PKG_LICENSE"))
             .links([(fl!("repository"), REPOSITORY)]);
 
-        Self {
+        let mut model = Self {
             core,
             about,
             context_page: ContextPage::default(),
@@ -2221,6 +2211,9 @@ impl AppModel {
             dragging: None,
             sidebar_width: config.sidebar_width(),
             list_width: config.list_width(),
+            sidebar_shown: true,
+            sidebar_shown_condensed: false,
+            sidebar_open: true,
             conversation_labels: Vec::new(),
             known_labels: Vec::new(),
             label_rows: Vec::new(),
@@ -2251,7 +2244,79 @@ impl AppModel {
             expanded_quotes: std::collections::HashSet::new(),
             results: Vec::new(),
             searching: false,
+        };
+        // libcosmic starts its own nav bar shown; ours replaces it.
+        model.sync_sidebar();
+        model
+    }
+
+    /// libcosmic's nav bar must stay off, or it pads an empty slot beside
+    /// ours. It starts shown, and widening a window it opened while narrow
+    /// shows it again, so this is re-asserted whenever the window changes.
+    fn sync_sidebar(&mut self) {
+        if self.core.nav_bar_active() {
+            self.core.nav_bar_set_toggled(false);
         }
+        self.sidebar_open = sidebar_shown(
+            self.core.is_condensed(),
+            &mut self.sidebar_shown,
+            &mut self.sidebar_shown_condensed,
+        );
+    }
+
+    /// The sidebar and the column edge that resizes it, sliding as one.
+    ///
+    /// It carries the gap libcosmic's nav slot used to put around it — 8px to
+    /// the list (the window border's width on a narrow window) and the
+    /// border's width below — so the gap slides with it. libcosmic pads the
+    /// left of the whole view by the border's width.
+    fn sidebar_view(&self) -> Element<'_, Message> {
+        let sidebar = crate::ui::sidebar::Sidebar {
+            accounts: &self.accounts,
+            selected_account: self.selected_account.as_deref(),
+            folders: &self.folders,
+            selected_folder: self.selected_folder,
+            unread: &self.unread,
+            drafts: self.drafts.len() + self.foreign_drafts.len(),
+            showing_drafts: self.showing_drafts,
+            outbox: self.outbox.len(),
+            showing_outbox: self.showing_outbox,
+            // Two mailboxes are what make a merged view a view; with one it is
+            // the inbox with an extra name.
+            offer_unified: self.accounts.iter().filter(|a| a.mail.is_some()).count() >= 2,
+            showing_unified: self.showing_unified,
+        }
+        .view();
+
+        let window = &self.core.window;
+        let border =
+            f32::from(
+                window
+                    .border_padding
+                    .unwrap_or(if window.is_maximized { 8 } else { 7 }),
+            );
+        let gap = cosmic::iced::Padding::ZERO
+            .right(if self.core.is_condensed() {
+                border
+            } else {
+                8.0
+            })
+            .bottom(border);
+
+        widget::row::with_capacity(2)
+            .push(
+                widget::container(sidebar)
+                    .width(Length::Fixed(self.sidebar_width))
+                    .height(Length::Fill),
+            )
+            .push(crate::ui::column_handle(Message::SplitPressed(
+                Split::Sidebar,
+            )))
+            .apply(widget::container)
+            .padding(gap)
+            .apply(reveal)
+            .open(self.sidebar_open)
+            .into()
     }
 
     /// Says something transient to the user, wherever they are looking.
@@ -5647,11 +5712,15 @@ impl AppModel {
                 self.update(Message::ToggleContextPage(ContextPage::Rules))
             }
             Action::ToggleSidebar => {
-                // The shell keeps two flags: one for a window wide enough to
-                // hold the sidebar beside the content, one for a narrow window.
-                // `nav_bar_toggle` flips whichever applies, as its own header
-                // button does.
-                self.core_mut().nav_bar_toggle();
+                // Two flags, as libcosmic keeps for its own nav bar: one for a
+                // window wide enough to hold the sidebar beside the content,
+                // one for a narrow window. This flips whichever applies.
+                if self.core.is_condensed() {
+                    self.sidebar_shown_condensed = !self.sidebar_shown_condensed;
+                } else {
+                    self.sidebar_shown = !self.sidebar_shown;
+                }
+                self.sync_sidebar();
                 Task::none()
             }
             Action::Shortcuts => self.update(Message::ToggleContextPage(ContextPage::Shortcuts)),
@@ -6436,10 +6505,67 @@ fn unescape_local_name(local: &str) -> Option<String> {
     String::from_utf8(out).ok()
 }
 
+/// Whether the sidebar shows, from the wide-window and narrow-window flags.
+///
+/// libcosmic's rule for its own nav bar: opened on a narrow window, the
+/// sidebar stays open as the window grows; a window turning narrow starts
+/// with it hidden. Moving the narrow flag into the wide one whenever the
+/// window is wide gives both.
+fn sidebar_shown(condensed: bool, wide: &mut bool, narrow: &mut bool) -> bool {
+    if condensed {
+        return *narrow;
+    }
+    if std::mem::take(narrow) {
+        *wide = true;
+    }
+    *wide
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::path::Path;
+
+    #[test]
+    fn the_sidebar_is_ours_and_libcosmics_nav_bar_stays_off() {
+        let mut model = model();
+        assert!(!model.core.nav_bar_active(), "it would pad an empty slot");
+        assert!(model.sidebar_open);
+
+        let _ = model.act(Action::ToggleSidebar);
+        assert!(!model.sidebar_open);
+        let _ = model.act(Action::ToggleSidebar);
+        assert!(model.sidebar_open);
+        assert!(!model.core.nav_bar_active());
+    }
+
+    #[test]
+    fn a_narrow_window_starts_with_the_sidebar_hidden() {
+        let (mut wide, mut narrow) = (true, false);
+        assert!(sidebar_shown(false, &mut wide, &mut narrow));
+        assert!(!sidebar_shown(true, &mut wide, &mut narrow));
+        // Back to wide: the wide choice was never touched.
+        assert!(sidebar_shown(false, &mut wide, &mut narrow));
+    }
+
+    #[test]
+    fn a_sidebar_opened_on_a_narrow_window_stays_open_as_it_grows() {
+        let (mut wide, mut narrow) = (false, false);
+        assert!(!sidebar_shown(true, &mut wide, &mut narrow));
+        narrow = true;
+        assert!(sidebar_shown(true, &mut wide, &mut narrow));
+        assert!(sidebar_shown(false, &mut wide, &mut narrow));
+        assert!(wide && !narrow);
+        // Narrow again: hidden, as on any window turning narrow.
+        assert!(!sidebar_shown(true, &mut wide, &mut narrow));
+    }
+
+    #[test]
+    fn hiding_on_a_wide_window_survives_a_narrow_spell() {
+        let (mut wide, mut narrow) = (false, false);
+        assert!(!sidebar_shown(true, &mut wide, &mut narrow));
+        assert!(!sidebar_shown(false, &mut wide, &mut narrow));
+    }
 
     /// A model with nothing read from disk: no accounts, so no connection,
     /// so every worker task is skipped and only the state machine runs.

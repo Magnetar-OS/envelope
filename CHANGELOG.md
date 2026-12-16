@@ -9,9 +9,8 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 
 - Built on cosmic-pim 8.0.0 and cosmic-ext-widgets 1.3.4.
-- The sidebar can be dragged to 273px at most (was 460px): COSMIC now caps
-  the sidebar slot at 280px, and a wider sidebar hid its own resize handle. A
-  saved width above the new ceiling is read as 273px.
+- The sidebar slides in and out when it is shown or hidden, rather than
+  appearing and vanishing at once.
 
 ## [1.7.5] - 2026-11-28
 
