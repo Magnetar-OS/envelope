@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.7.6] - 2026-12-22
+
 ### Changed
 
 - Rebuilt against the current COSMIC libraries (libcosmic `19129b6`).
@@ -570,7 +572,8 @@ All notable changes to this project are documented here. The format follows
 - A crash now leaves a report under the state directory, and the next launch
   says so once in the status line.
 
-[Unreleased]: https://github.com/Magnetar-OS/envelope/compare/v1.7.5...HEAD
+[Unreleased]: https://github.com/Magnetar-OS/envelope/compare/v1.7.6...HEAD
+[1.7.6]: https://github.com/Magnetar-OS/envelope/compare/v1.7.5...v1.7.6
 [1.7.5]: https://github.com/Magnetar-OS/envelope/compare/v1.7.4...v1.7.5
 [1.7.4]: https://github.com/Magnetar-OS/envelope/compare/v1.7.3...v1.7.4
 [1.7.3]: https://github.com/Magnetar-OS/envelope/compare/v1.7.2...v1.7.3
