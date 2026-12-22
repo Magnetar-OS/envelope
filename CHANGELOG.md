@@ -8,7 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- Built on cosmic-pim 8.0.0 and cosmic-ext-widgets 1.3.4.
+- Built on cosmic-pim 8.0.1 and cosmic-ext-widgets 1.3.4.
 - The sidebar slides in and out when it is shown or hidden, rather than
   appearing and vanishing at once.
 
