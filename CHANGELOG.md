@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Rebuilt against the current COSMIC libraries (libcosmic `ea55b48`).
 - Built with Rust 1.101.0, now the minimum supported version (was 1.100.1).
 - Built on zbus 6.9, cosmic-pim 8.0.2, cosmic-ext-nib 1.2.5 and cosmic-ext-
   widgets 1.3.5.
