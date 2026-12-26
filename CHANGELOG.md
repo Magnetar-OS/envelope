@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Built with Rust 1.101.0, now the minimum supported version (was 1.100.1).
+- Built on zbus 6.9, cosmic-pim 8.0.2, cosmic-ext-nib 1.2.5 and cosmic-ext-
+  widgets 1.3.5.
+
 ## [1.7.6] - 2026-12-22
 
 ### Changed
